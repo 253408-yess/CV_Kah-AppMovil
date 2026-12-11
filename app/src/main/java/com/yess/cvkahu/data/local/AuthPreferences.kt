@@ -1,42 +1,36 @@
 package com.yess.cvkahu.data.local
 
 import android.content.Context
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import com.yess.cvkahu.domain.model.User
 
-private val Context.dataStore by preferencesDataStore(name = "kahu_auth_prefs")
+class AuthPreferences(context: Context) {
+    private val prefs = context.getSharedPreferences("kahu_auth_prefs", Context.MODE_PRIVATE)
 
-class AuthPreferences(private val context: Context) {
-    companion object {
-        private val TOKEN_KEY = stringPreferencesKey("jwt_token")
-        private val USER_ROLE_KEY = stringPreferencesKey("user_role")
+    fun saveSession(token: String, user: User) {
+        prefs.edit()
+            .putString("jwt_token", token)
+            .putString("user_role", user.role)
+            .putString("user_id", user.id)
+            .putString("user_name", user.name)
+            .putString("user_email", user.email)
+            .apply()
     }
 
-    val tokenFlow: Flow<String?> = context.dataStore.data
-        .map { preferences -> preferences[TOKEN_KEY] }
+    fun getAuthToken(): String? = prefs.getString("jwt_token", null)?.takeIf { isTokenCurrent(it) }
 
-    val userRoleFlow: Flow<String?> = context.dataStore.data
-        .map { preferences -> preferences[USER_ROLE_KEY] }
+    fun getUserRole(): String? = prefs.getString("user_role", null)
 
-    suspend fun saveToken(token: String) {
-        context.dataStore.edit { preferences ->
-            preferences[TOKEN_KEY] = token
-        }
+    fun getUser(): User? {
+        if (getAuthToken() == null) return null
+        return User(
+            prefs.getString("user_id", null) ?: return null,
+            prefs.getString("user_name", null) ?: return null,
+            prefs.getString("user_email", null) ?: return null,
+            getUserRole() ?: return null
+        )
     }
 
-    suspend fun saveUserRole(role: String) {
-        context.dataStore.edit { preferences ->
-            preferences[USER_ROLE_KEY] = role
-        }
-    }
-
-    suspend fun clearAuth() {
-        context.dataStore.edit { preferences ->
-            preferences.remove(TOKEN_KEY)
-            preferences.remove(USER_ROLE_KEY)
-        }
+    fun clearSession() {
+        prefs.edit().clear().apply()
     }
 }

@@ -1,7 +1,7 @@
 package com.yess.cvkahu.di
 
 import android.content.Context
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import com.yess.cvkahu.BuildConfig
 import com.yess.cvkahu.data.api.AuthInterceptor
 import com.yess.cvkahu.data.api.KahuApiService
 import com.yess.cvkahu.data.local.AuthPreferences
@@ -16,6 +16,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
 class AppContainer(context: Context) {
@@ -23,25 +24,26 @@ class AppContainer(context: Context) {
 
     private val json = Json {
         ignoreUnknownKeys = true
-        coerceInputValues = true
     }
 
     private val okHttpClient: OkHttpClient by lazy {
         val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
+            redactHeader("Authorization")
         }
         OkHttpClient.Builder()
-            .addInterceptor(AuthInterceptor(authPreferences))
-            .addInterceptor(logging)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .addInterceptor(AuthInterceptor(authPreferences))
+            .addInterceptor(logging)
             .build()
     }
 
     private val retrofit: Retrofit by lazy {
         val contentType = "application/json".toMediaType()
         Retrofit.Builder()
-            .baseUrl("https://api.kahu.vet/") // URL base para la API de KAHÚ
+            .baseUrl(BuildConfig.API_BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(json.asConverterFactory(contentType))
             .build()

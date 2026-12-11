@@ -20,7 +20,7 @@ class ViewModelFactory(
                 CitasDuenioViewModel(appContainer.petRepository, appContainer.appointmentRepository, appContainer.authRepository) as T
             }
             modelClass.isAssignableFrom(CitasVetViewModel::class.java) -> {
-                CitasVetViewModel(appContainer.appointmentRepository) as T
+                CitasVetViewModel(appContainer.appointmentRepository, appContainer.authRepository) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
