@@ -3,6 +3,8 @@ package com.yess.cvkahu.ui.vet
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,11 +21,36 @@ fun CitasAgendadasVetScreen(
     onBackClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val actionMessage by viewModel.actionMessage.collectAsState()
+    val isSaving by viewModel.isSaving.collectAsState()
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) { viewModel.loadAppointments() }
+    LaunchedEffect(actionMessage) {
+        actionMessage?.let {
+            snackbar.showSnackbar(it)
+            viewModel.clearActionMessage()
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text("Agenda Veterinaria - KAHÚ") },
+                actions = {
+                    TextButton(onClick = { viewModel.loadAppointments(force = true) }, enabled = !isSaving) {
+                        Text("Actualizar", color = MaterialTheme.colorScheme.onPrimary)
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Regresar",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
@@ -44,11 +71,10 @@ fun CitasAgendadasVetScreen(
                     )
                 }
                 is VetUiState.Error -> {
-                    Text(
-                        text = state.message,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+                    Column(Modifier.align(Alignment.Center).padding(16.dp)) {
+                        Text(state.message, color = MaterialTheme.colorScheme.error)
+                        TextButton(onClick = { viewModel.loadAppointments(force = true) }) { Text("Reintentar") }
+                    }
                 }
                 is VetUiState.Success -> {
                     if (state.appointments.isEmpty()) {
@@ -63,8 +89,8 @@ fun CitasAgendadasVetScreen(
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            items(state.appointments) { appt ->
-                                VetAppointmentItemCard(appointment = appt, onStatusChange = { newStatus ->
+                            items(state.appointments, key = { it.id }) { appt ->
+                                VetAppointmentItemCard(appointment = appt, enabled = !isSaving, onStatusChange = { newStatus ->
                                     viewModel.updateAppointmentStatus(appt.id, newStatus)
                                 })
                             }
@@ -79,6 +105,7 @@ fun CitasAgendadasVetScreen(
 @Composable
 fun VetAppointmentItemCard(
     appointment: Appointment,
+    enabled: Boolean = true,
     onStatusChange: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -117,6 +144,7 @@ fun VetAppointmentItemCard(
             Box(modifier = Modifier.wrapContentSize(Alignment.TopStart)) {
                 Button(
                     onClick = { expanded = true },
+                    enabled = enabled,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                 ) {
                     Text("Cambiar Estado", color = MaterialTheme.colorScheme.onSecondary)
@@ -127,15 +155,11 @@ fun VetAppointmentItemCard(
                 ) {
                     DropdownMenuItem(
                         text = { Text("Esperando") },
-                        onClick = { expanded = false; onStatusChange("ESPERANDO") }
+                        onClick = { expanded = false; onStatusChange("Esperando") }
                     )
                     DropdownMenuItem(
                         text = { Text("En Atención") },
-                        onClick = { expanded = false; onStatusChange("EN_ATENCION") }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Completada") },
-                        onClick = { expanded = false; onStatusChange("COMPLETADA") }
+                        onClick = { expanded = false; onStatusChange("En Atención") }
                     )
                 }
             }

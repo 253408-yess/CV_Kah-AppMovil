@@ -1,6 +1,8 @@
 package com.yess.cvkahu.ui.auth
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -8,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yess.cvkahu.ui.components.KahuButton
+import com.yess.cvkahu.ui.components.KahuLogo
 import com.yess.cvkahu.ui.components.KahuTextField
 
 @Composable
@@ -27,12 +30,18 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .safeDrawingPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            KahuLogo(size = 90.dp)
+            Spacer(modifier = Modifier.height(16.dp))
+
             Text(
-                text = "Centro Veterinario KAHÚ",
+                text = "KAHÚ",
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -42,7 +51,7 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             KahuTextField(
                 value = email,
@@ -59,7 +68,7 @@ fun LoginScreen(
                 visualTransformation = PasswordVisualTransformation()
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             when (uiState) {
                 is AuthUiState.Loading -> {
@@ -84,12 +93,12 @@ fun LoginScreen(
             KahuButton(
                 text = "Iniciar Sesión",
                 onClick = { viewModel.login(email, password) },
-                enabled = email.isNotBlank() && password.isNotBlank()
+                enabled = email.isNotBlank() && password.isNotBlank() && uiState !is AuthUiState.Loading
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            TextButton(onClick = onNavigateToRegister) {
+            TextButton(onClick = onNavigateToRegister, enabled = uiState !is AuthUiState.Loading) {
                 Text(
                     text = "¿No tienes cuenta? Regístrate aquí",
                     color = MaterialTheme.colorScheme.primary

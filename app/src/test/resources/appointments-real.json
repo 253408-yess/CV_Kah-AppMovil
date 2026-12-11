@@ -1,0 +1,30 @@
+[
+  {
+    "id": "c1",
+    "petId": "p1",
+    "petName": "Juancho",
+    "ownerId": "u1",
+    "ownerName": "Alexandros Jose",
+    "dateTime": "2026-11-12 10:00",
+    "reason": "Vacunación anual y desparasitación",
+    "status": "Esperando",
+    "date": "2026-11-12",
+    "time": "10:00",
+    "isUrgent": false,
+    "costEstimate": 450
+  },
+  {
+    "id": "c2",
+    "petId": "p2",
+    "petName": "Kira",
+    "ownerId": "u1",
+    "ownerName": "Alexandros Jose",
+    "dateTime": "2026-11-15 16:30",
+    "reason": "Revisión de oídos",
+    "status": "En Atención",
+    "date": "2026-11-15",
+    "time": "16:30",
+    "isUrgent": false,
+    "costEstimate": 300
+  }
+]

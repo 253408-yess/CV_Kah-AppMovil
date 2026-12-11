@@ -1,5 +1,6 @@
 package com.yess.cvkahu.ui.vet
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,6 +15,10 @@ fun DashboardVetScreen(
     onNavigateToAppointments: () -> Unit,
     onLogout: () -> Unit
 ) {
+    BackHandler {
+        onLogout()
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(

@@ -1,6 +1,9 @@
 package com.yess.cvkahu.ui.auth
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.yess.cvkahu.domain.model.UserRoles
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,7 +22,6 @@ fun RegisterScreen(
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var selectedRole by remember { mutableStateOf("OWNER") } // OWNER o VET
     val uiState by viewModel.uiState.collectAsState()
 
     Surface(
@@ -29,6 +31,9 @@ fun RegisterScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .safeDrawingPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
@@ -62,29 +67,8 @@ fun RegisterScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Selector de rol simple
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(
-                        selected = selectedRole == "OWNER",
-                        onClick = { selectedRole = "OWNER" },
-                        colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary)
-                    )
-                    Text("Dueño")
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(
-                        selected = selectedRole == "VET",
-                        onClick = { selectedRole = "VET" },
-                        colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary)
-                    )
-                    Text("Veterinario")
-                }
-            }
+            Text("Cuenta de dueño", style = MaterialTheme.typography.bodyMedium)
+            Text("Contraseña de 8 a 128 caracteres", style = MaterialTheme.typography.bodySmall)
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -110,13 +94,13 @@ fun RegisterScreen(
 
             KahuButton(
                 text = "Registrarse",
-                onClick = { viewModel.register(name, email, password, selectedRole) },
-                enabled = name.isNotBlank() && email.isNotBlank() && password.isNotBlank()
+                onClick = { viewModel.register(name, email, password, UserRoles.OWNER) },
+                enabled = name.isNotBlank() && email.isNotBlank() && password.length in 8..128 && uiState !is AuthUiState.Loading
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            TextButton(onClick = onNavigateBack) {
+            TextButton(onClick = onNavigateBack, enabled = uiState !is AuthUiState.Loading) {
                 Text(
                     text = "¿Ya tienes cuenta? Inicia sesión",
                     color = MaterialTheme.colorScheme.primary
