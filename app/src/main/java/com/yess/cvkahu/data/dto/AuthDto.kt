@@ -3,21 +3,21 @@ package com.yess.cvkahu.data.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class LoginRequest(
+data class LoginRequestDto(
     val email: String,
     val password: String
 )
 
 @Serializable
-data class RegisterRequest(
+data class RegisterRequestDto(
     val name: String,
     val email: String,
     val password: String,
-    val role: String // "OWNER" o "VET"
+    val role: String
 )
 
 @Serializable
-data class AuthResponse(
+data class AuthResponseDto(
     val token: String,
     val user: UserDto
 )

@@ -8,5 +8,9 @@ data class Appointment(
     val ownerName: String,
     val dateTime: String,
     val reason: String,
-    val status: String
+    val status: String,
+    val date: String,
+    val time: String,
+    val isUrgent: Boolean,
+    val costEstimate: Double
 )
