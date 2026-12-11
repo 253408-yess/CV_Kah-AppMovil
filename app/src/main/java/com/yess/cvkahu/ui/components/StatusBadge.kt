@@ -23,7 +23,7 @@ fun StatusBadge(
 ) {
     val (backgroundColor, textColor, label) = when (status.uppercase()) {
         "ESPERANDO", "PENDIENTE" -> Triple(KahuStatusWaiting, Color.White, "Esperando")
-        "EN_ATENCION", "EN_PROCESO" -> Triple(KahuStatusAttending, Color.White, "En Atención")
+        "EN ATENCIÓN", "EN_ATENCION", "EN_PROCESO" -> Triple(KahuStatusAttending, Color.White, "En Atención")
         "COMPLETADA" -> Triple(KahuStatusCompleted, Color.White, "Completada")
         else -> Triple(MaterialTheme.colorScheme.secondary, MaterialTheme.colorScheme.onSecondary, status)
     }
