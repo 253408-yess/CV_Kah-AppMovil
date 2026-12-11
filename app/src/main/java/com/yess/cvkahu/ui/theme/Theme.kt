@@ -16,42 +16,42 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val LightColorScheme = lightColorScheme(
-    primary = KahuTerracota,
-    onPrimary = OnKahuTerracota,
-    primaryContainer = KahuSurfaceVariant,
-    onPrimaryContainer = KahuOscuro,
-    secondary = KahuOscuro,
-    onSecondary = KahuCrema,
-    secondaryContainer = KahuSurfaceVariant,
-    onSecondaryContainer = KahuOscuro,
-    background = KahuCrema,
-    onBackground = KahuOscuro,
-    surface = KahuCrema,
-    onSurface = KahuOscuro,
-    surfaceVariant = KahuSurfaceVariant,
-    onSurfaceVariant = KahuOscuro,
-    outline = KahuOscuro
+    primary = Color(0xFFD16D34),        // Terracota
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFE7D3BB),
+    onPrimaryContainer = Color(0xFF613B26),
+    secondary = Color(0xFF613B26),
+    onSecondary = Color(0xFFF3E1CB),
+    secondaryContainer = Color(0xFFE7D3BB),
+    onSecondaryContainer = Color(0xFF613B26),
+    background = Color(0xFFF3E1CB),     // Beige Crema (#F3E1CB)
+    onBackground = Color(0xFF613B26),   // Café Oscuro (#613B26)
+    surface = Color(0xFFF3E1CB),        // Beige Crema (#F3E1CB)
+    onSurface = Color(0xFF613B26),      // Café Oscuro (#613B26)
+    surfaceVariant = Color(0xFFE7D3BB),
+    onSurfaceVariant = Color(0xFF613B26),
+    outline = Color(0xFF613B26)
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = KahuTerracota,
-    onPrimary = OnKahuTerracota,
-    primaryContainer = KahuOscuro,
-    onPrimaryContainer = KahuCrema,
-    secondary = KahuSurfaceVariant,
-    onSecondary = KahuOscuro,
+    primary = Color(0xFFD16D34),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFF613B26),
+    onPrimaryContainer = Color(0xFFF3E1CB),
+    secondary = Color(0xFFE7D3BB),
+    onSecondary = Color(0xFF613B26),
     background = Color(0xFF26180F),
-    onBackground = KahuCrema,
+    onBackground = Color(0xFFF3E1CB),
     surface = Color(0xFF382317),
-    onSurface = KahuCrema,
+    onSurface = Color(0xFFF3E1CB),
     surfaceVariant = Color(0xFF4A2F1F),
-    onSurfaceVariant = KahuCrema,
-    outline = KahuTerracota
+    onSurfaceVariant = Color(0xFFF3E1CB),
+    outline = Color(0xFFD16D34)
 )
 
 @Composable
 fun KahuTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false, // Forzar esquema de colores claros por defecto
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -81,7 +81,7 @@ fun KahuTheme(
 
 @Composable
 fun CVKahuTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
