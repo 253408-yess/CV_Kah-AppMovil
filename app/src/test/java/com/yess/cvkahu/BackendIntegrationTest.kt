@@ -19,13 +19,12 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import org.junit.AfterClass
 import org.junit.Assert.*
-import org.junit.Assume.assumeTrue
 import org.junit.BeforeClass
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
-// Real Retrofit + real Express in a separate, temporary in-memory server process.
+// Retrofit y Express reales; almacenamiento aislado en memoria, sin tocar los datos locales.
 class BackendIntegrationTest {
     private var token: String? = null
     private var requests = 0
@@ -78,9 +77,7 @@ class BackendIntegrationTest {
     }
 
     @Test fun realVetLoginDeserializesSeedAndUpdatesState() = runBlocking {
-        val password = System.getenv("KAHU_TEST_VET_PASSWORD")
-        assumeTrue("Se requiere contraseña local de la cuenta veterinaria existente", !password.isNullOrBlank())
-        val login = api.login(LoginRequestDto("vet@kahu.gmail.com", password!!))
+        val login = api.login(LoginRequestDto("vet@kahu.gmail.com", "CVKahu1234"))
         token = login.token
         assertEquals("VETERINARIO", login.user.role)
         val realAppointments = appointments.getAppointments().getOrThrow()
@@ -117,14 +114,18 @@ class BackendIntegrationTest {
         private lateinit var baseUrl: String
 
         @JvmStatic @BeforeClass fun startBackend() {
-            val directory = System.getenv("KAHU_BACKEND_PATH")
-            assumeTrue("Configura KAHU_BACKEND_PATH para ejecutar la integración HTTP real",
-                directory != null && File(directory, "server.js").isFile)
+            val directory = System.getenv("KAHU_BACKEND_PATH")?.let(::File)
+                ?: listOf(File("."), File("..")).firstOrNull { File(it, "server.js").isFile }
+            require(directory != null && File(directory, "server.js").isFile) {
+                "No se encontró el backend del proyecto. Ejecuta npm ci desde la raíz."
+            }
             val builder = ProcessBuilder("node", "-e",
                 "const app=require(process.env.KAHU_TEST_BACKEND_SERVER);const s=app.listen(0,'127.0.0.1',()=>console.log('KAHU_TEST_PORT:'+s.address().port));")
-                .directory(File(directory!!)).redirectErrorStream(true)
+                .directory(directory.absoluteFile).redirectErrorStream(true)
             builder.environment()["SECRET_KEY"] = Base64.getEncoder().encodeToString(ByteArray(48).also { SecureRandom().nextBytes(it) })
             builder.environment()["KAHU_TEST_BACKEND_SERVER"] = File(directory, "server.js").absolutePath
+            builder.environment()["KAHU_DATA_FILE"] = ":memory:"
+            builder.environment()["NODE_ENV"] = "test"
             val child = builder.start()
             process = child
             try {

@@ -1,0 +1,332 @@
+KAHÚ — GUÍA ÚNICA DE INICIO, CUENTAS Y FUNCIONAMIENTO
+Actualización: 11 de diciembre de 2026
+
+1. QUÉ ES Y QUÉ HACE
+
+KAHÚ es una aplicación Android para gestionar mascotas y citas de una clínica.
+Android contiene las pantallas; el backend recibe solicitudes HTTP, comprueba
+la sesión y los permisos, valida los datos y los guarda en un archivo JSON.
+No necesitas instalar MySQL, PostgreSQL, Docker ni un servidor por separado.
+
+Dueño:
+- Registrarse e iniciar/cerrar sesión.
+- Consultar, agregar, editar y eliminar sus propias mascotas.
+- Consultar, agendar, editar y cancelar sus propias citas.
+- Editar una cita únicamente mientras su estado sea "Esperando".
+- Para eliminar una mascota, primero cancelar todas sus citas asociadas.
+
+Veterinario:
+- Iniciar sesión con su cuenta existente.
+- Consultar la agenda compartida de la clínica y cambiar el estado de las citas.
+- Estados disponibles: "Esperando" y "En Atención".
+- La API también permite actualizar urgencia y costo estimado. Las pantallas
+  actuales solo ofrecen los controles que ya existían.
+- No administra mascotas ni crea/cancela citas en nombre del dueño.
+
+El registro público solo crea dueños. No hay pantalla ni ruta pública para dar
+de alta veterinarios. No hay asignación individual de citas por veterinario.
+
+2. USUARIOS Y CONTRASEÑAS DE DEMOSTRACIÓN
+
+CUENTA DE DUEÑO
+Nombre: Alexandros Jose
+Correo / usuario: alexjo24@gmail.com
+Contraseña: yAK0124Jo
+Rol: DUEÑO
+
+CUENTA DE VETERINARIO
+Nombre: Dra. Valeria Ríos
+Correo / usuario: vet@kahu.gmail.com
+Contraseña: CVKahu1234
+Rol: VETERINARIO
+
+Las contraseñas distinguen mayúsculas de minúsculas. El correo se normaliza a
+minúsculas y se eliminan sus espacios exteriores.
+Son las dos cuentas iniciales del proyecto, destinadas a demostración local.
+Las nuevas cuentas usan el correo y la contraseña elegidos al registrarse;
+sus contraseñas no se pueden recuperar leyendo el archivo de datos.
+
+La primera ejecución crea las mascotas Juancho y Kira, y dos citas de ejemplo:
+- Juancho: 2026-11-12 10:00, Esperando, costo estimado 450.
+- Kira: 2026-11-15 16:30, En Atención, costo estimado 300.
+Son fechas fijas de demostración; se conservaron los datos originales.
+Las cuentas y los datos iniciales solo se insertan si aún no existe kahu.json.
+
+3. REQUISITOS
+
+Backend:
+- Node.js 22 o posterior, con npm.
+- Una terminal situada en la carpeta CV_Kah-AppMovil, donde está package.json.
+
+Android:
+- Android Studio, SDK Android API 37 y JDK 25 para el Gradle de este proyecto.
+- Un emulador Android estándar o un teléfono Android 8.0/API 26 o posterior.
+- Para el teléfono por USB: depuración USB activada y dispositivo autorizado.
+
+Comprobar Node y npm en PowerShell:
+  node --version
+  npm --version
+
+4. INICIAR EL BACKEND
+
+En PowerShell, desde esta instalación:
+  Set-Location 'C:\proyectos\Tercera_unidad\CV_Kah-AppMovil'
+  npm ci
+  npm start
+
+En otra computadora, sustituye la ruta por la ubicación de CV_Kah-AppMovil.
+Ejecuta npm ci la primera vez y después de cambiar package-lock.json.
+En los arranques siguientes basta con npm start.
+Si PowerShell bloquea npm.ps1, usa npm.cmd ci y npm.cmd start.
+
+No necesitas copiar .env.example ni escribir una clave para empezar.
+El servidor inicia en el puerto 3000 y crea automáticamente:
+  backend/data/kahu.json      Usuarios, hashes de contraseñas, mascotas y citas.
+  backend/data/.jwt-secret    Clave aleatoria para firmar las sesiones.
+
+Deja esa terminal abierta mientras utilizas Android.
+Para detener el servidor: Ctrl+C.
+Para reiniciarlo: npm start. Tus cambios se conservan.
+Para reiniciar automáticamente al editar código: npm run dev.
+
+Comprobar desde el navegador de la computadora:
+  http://localhost:3000/health
+Respuesta esperada:
+  {"status":"ok","service":"kahu"}
+
+También puedes comprobarlo en PowerShell:
+  Invoke-RestMethod http://localhost:3000/health
+
+5. INICIAR ANDROID Y CONECTARLO
+
+Abre CV_Kah-AppMovil en Android Studio, sincroniza Gradle y ejecuta la variante
+debug. La URL predeterminada es http://10.0.2.2:3000/, apropiada para el emulador
+estándar de Android Studio. Inicia primero el backend en la computadora.
+
+Emulador estándar:
+  .\gradlew.bat :app:assembleDebug "-PkahuApiBaseUrl=http://10.0.2.2:3000/"
+Después instala/ejecuta la app debug desde Android Studio.
+
+Teléfono por USB (evita depender de la IP del Wi-Fi):
+  adb devices
+  adb reverse tcp:3000 tcp:3000
+  .\gradlew.bat :app:installDebug "-PkahuApiBaseUrl=http://127.0.0.1:3000/"
+Abre KAHÚ en el teléfono. Repite adb reverse si desconectas el dispositivo.
+adb está en platform-tools dentro del SDK si no aparece en PATH.
+
+Teléfono por Wi-Fi:
+- Conecta teléfono y computadora a la misma red.
+- Ejecuta ipconfig y busca la IPv4 del adaptador Wi-Fi activo de la computadora.
+- En local.properties, conserva sdk.dir si existe y agrega, por ejemplo:
+    kahu.api.baseUrl=http://192.168.1.50:3000/
+  Sustituye 192.168.1.50 por la IPv4 real de tu computadora.
+- Compila y ejecuta nuevamente la app debug desde Android Studio.
+- Comprueba desde el navegador del teléfono http://IP_REAL:3000/health.
+- Si no responde, comprueba red y acceso al puerto 3000 en el firewall.
+
+Orden de prioridad de la URL:
+1) Parámetro Gradle -PkahuApiBaseUrl=...
+2) kahu.api.baseUrl en local.properties.
+3) http://10.0.2.2:3000/.
+
+La URL debe terminar en /. Cambiarla requiere recompilar la aplicación.
+localhost dentro del teléfono/emulador se refiere a ese dispositivo.
+HTTP está habilitado solo en debug. Release necesita una URL HTTPS y un servidor
+HTTPS configurado por separado; el backend local de esta guía sirve HTTP.
+
+Entra con cualquiera de las cuentas del apartado 2. Si la app conservaba una
+sesión del backend anterior, cierra sesión e inicia nuevamente.
+
+6. CONFIGURACIÓN OPCIONAL
+
+Si quieres modificar el puerto o la ubicación de datos:
+  Copy-Item .env.example .env
+Edita .env. Valores predeterminados:
+  PORT=3000
+  KAHU_DATA_FILE=backend/data/kahu.json
+
+Las rutas relativas se interpretan desde CV_Kah-AppMovil, incluso si inicias
+server.js desde otra carpeta. También se aceptan rutas absolutas.
+SECRET_KEY es opcional. Si la defines, debe tener al menos 32 caracteres.
+Si la omites, se genera una clave aleatoria y se conserva en .jwt-secret junto
+al archivo de datos. No cambies la clave en cada arranque: invalida las sesiones.
+Las variables de entorno tienen prioridad sobre .env.
+Después de modificar .env, detén e inicia nuevamente el backend.
+Si cambias PORT, cambia también la URL de Android y el puerto de adb reverse.
+El valor KAHU_DATA_FILE=:memory: se reserva para pruebas sin persistencia.
+.env y backend/data/ se excluyen de Git.
+
+7. DATOS, RESPALDOS Y REINICIO DE LA DEMOSTRACIÓN
+
+Cada alta, modificación y eliminación se guarda antes de responder a Android.
+Cerrar la terminal o reiniciar el backend ya no borra tus registros.
+Las contraseñas se guardan como hashes scrypt con una sal aleatoria por usuario;
+las respuestas HTTP no devuelven contraseñas ni hashes.
+Las sesiones JWT duran ocho horas. Cerrar sesión elimina el token de Android;
+el servidor no implementa revocación anticipada.
+
+Para respaldar, detén el backend y copia la carpeta backend/data completa a un
+lugar seguro. Para restaurar, detén el backend y recupera esa carpeta.
+Conservar .jwt-secret permite reutilizar las sesiones que aún no hayan vencido.
+Si usas otra ruta KAHU_DATA_FILE o SECRET_KEY externa, respalda también esa
+configuración y la clave correspondiente.
+
+Para empezar otra demostración desde cero, detén el backend y CAMBIA EL NOMBRE
+de backend/data/kahu.json a un nombre de respaldo que todavía no exista, por
+ejemplo kahu.respaldo-2026-12-11.json. Después ejecuta npm start.
+Se crea un kahu.json nuevo con las dos cuentas, mascotas y citas iniciales.
+La aplicación utilizará el archivo nuevo; los datos anteriores quedan únicamente
+en el respaldo. Cierra e inicia sesión nuevamente en Android.
+
+Si un archivo no se puede leer o está corrupto, el servidor se detiene y muestra
+su ubicación. No lo reemplaza automáticamente: restaura tu respaldo.
+No se importan datos de la antigua carpeta externa Kahu_Backend; esta versión
+incluye los datos iniciales del server.js que estaba dentro del repositorio.
+
+8. ESTRUCTURA PARA ENTENDER Y MODIFICAR EL CÓDIGO
+
+server.js                  Carga configuración y arranca el servidor HTTP.
+backend/app.js             Rutas de usuarios, mascotas y citas; permisos.
+backend/auth.js            Hash de contraseña, inicio de sesión y verificación JWT.
+backend/validation.js      Reglas de campos, números, fechas y escrituras permitidas.
+backend/store.js           Lectura y guardado de JSON, mediante archivo temporal.
+backend/seed.js            Las dos cuentas y los datos de demostración iniciales.
+backend/test/              Pruebas HTTP, permisos y reinicio con persistencia real.
+package.json               Comandos start, dev y test; dependencias del backend.
+.env.example               Ejemplo opcional de configuración.
+
+Flujo de una petición:
+Android -> Retrofit -> ruta Express -> sesión/permisos -> validación -> archivo
+JSON -> respuesta -> repositorio Android -> ViewModel -> pantalla Compose.
+
+Android mantiene sus capas:
+  domain/       Modelos y contratos de repositorios.
+  data/         DTO, Retrofit, mappers, sesión y repositorios concretos.
+  ui/           ViewModels, navegación y pantallas Compose.
+  di/           Construcción e inyección de dependencias.
+
+9. CONTRATO HTTP
+
+Públicos:
+  GET    /health                   Comprobar que el backend responde.
+  POST   /register                 Registrar un dueño e iniciar su sesión.
+  POST   /login                    Iniciar sesión de dueño o veterinario.
+
+Con Authorization: Bearer TOKEN:
+  GET    /pets                     Listar las mascotas del dueño autenticado.
+  POST   /pets                     Crear su mascota.
+  PUT    /pets/:id                 Editar su mascota.
+  DELETE /pets/:id                 Eliminarla si no tiene citas asociadas.
+  GET    /appointments             Dueño: sus citas. Veterinario: toda la agenda.
+  GET    /appointments/:id         Consultar una cita accesible para ese usuario.
+  POST   /appointments             Dueño: agendar con una mascota propia.
+  PUT    /appointments/:id         Dueño: editar mientras Esperando.
+                                   Veterinario: estado, urgencia y/o costo.
+  DELETE /appointments/:id         Dueño: cancelar su cita.
+
+Registro: name, email, password. role es opcional y solo admite "DUEÑO".
+Login: email, password. Respuesta de ambos: token y user (id, name, email, role).
+Contraseña al registrarse: entre 8 y 128 caracteres. Nombre: 1 a 100 caracteres.
+
+Crear/editar mascota:
+  {"name":"Luna","species":"Gato","breed":"Mestizo","age":2,"weight":4.5}
+Edad entera de 0 a 100; peso mayor que 0 y máximo 1000 kg. Raza obligatoria.
+La respuesta agrega id y ownerId. Android usa age y weight.
+
+Crear/editar cita como dueño:
+  {"petId":"ID_REAL_DE_SU_MASCOTA","dateTime":"2030-01-02 16:30","reason":"Consulta"}
+Fecha y hora local, formato exacto AAAA-MM-DD HH:mm, de 24 horas.
+No se convierte a otra zona horaria. El motivo admite de 1 a 500 caracteres.
+
+Actualizar cita como veterinario:
+  {"status":"En Atención"}
+También admite isUrgent booleano y costEstimate numérico no negativo.
+
+Respuesta de cita:
+  id, ownerId, petId, petName, ownerName, dateTime, reason, status, date, time,
+  isUrgent, costEstimate.
+Los nombres se consultan por ID; renombrar una mascota conserva su relación.
+El servidor asigna las identidades y el dueño según la sesión. El cliente no
+puede reemplazar id ni ownerId. No se aceptan campos ajenos a cada operación.
+
+Códigos principales:
+  200 consulta/edición/login; 201 creación; 204 eliminación sin cuerpo.
+  400 datos inválidos; 401 sesión/credenciales inválidas; 403 operación sin permiso;
+  404 recurso inexistente o ajeno; 409 duplicado o conflicto con datos asociados.
+Los errores devuelven {"message":"explicación"} para que Android los presente.
+
+10. PRUEBAS Y VERIFICACIÓN
+
+Backend, desde CV_Kah-AppMovil:
+  npm test
+Usa puertos temporales y memoria/archivos temporales aislados. No altera los
+registros que utilizas con npm start. No requiere .env ni contraseñas externas.
+Comprueba login de ambas cuentas, CRUD, permisos entre dueños, validaciones,
+contrato Android, contraseñas no expuestas y persistencia tras reiniciar procesos.
+
+Verificación completa de backend y Android:
+  .\tools\verify-kahu.ps1
+Ejecuta npm test, pruebas JVM/Retrofit, APK debug, lint y APK de instrumentación.
+Requiere Node disponible en PATH y el entorno Android/Gradle instalado.
+Las pruebas Retrofit levantan este backend automáticamente en memoria aislada;
+ya no se omiten por no indicar una carpeta externa o contraseña de veterinario.
+
+Con un emulador/dispositivo conectado y el backend iniciado en otra terminal:
+  .\tools\verify-kahu.ps1 -DeviceTests
+En teléfono físico, configura también la URL de local.properties según la sección 5.
+Estas pruebas de interfaz agregan sus propios registros al servidor al que se
+conecta el dispositivo; utiliza una instancia de demostración.
+
+Resultado de esta modificación:
+- Backend: 16 pruebas aprobadas, 0 fallidas, 0 omitidas.
+- Android/JVM: 23 pruebas aprobadas, 0 fallidas, 0 omitidas: 4 de integración
+  Retrofit con Express real, 7 de contrato, 11 de ViewModels y 1 de ejemplo.
+  Se comprobó el descubrimiento automático del backend, sin KAHU_BACKEND_PATH.
+- assembleDebug y assembleDebugAndroidTest completados correctamente.
+  APK de la aplicación: app/build/outputs/apk/debug/app-debug.apk.
+  Reporte JVM: app/build/reports/tests/testDebugUnitTest/index.html.
+- npm start y GET /health comprobados con la configuración predeterminada.
+- lintDebug no se completó: faltan dependencias de Lint 32.4.1 en la caché y
+  esta ejecución no dispone de red para descargarlas. Ejecuta la verificación
+  completa con Internet para terminar ese análisis.
+- Pruebas de interfaz en dispositivo y revisión visual: no ejecutadas.
+  Compilar el APK de instrumentación no equivale a ejecutar esas pruebas.
+
+11. CAMBIOS REALIZADOS EN ESTA ENTREGA
+
+- Backend integrado en el repositorio; ya no depende de una carpeta externa.
+- npm start funcional y comandos dev/test disponibles; entrada corregida a server.js.
+- Responsabilidades separadas en archivos pequeños, sin frameworks adicionales.
+- Persistencia JSON automática para usuarios, mascotas y citas.
+- Clave de sesión aleatoria persistente; configuración .env opcional.
+- Contraseñas con hash; no se devuelven credenciales en las respuestas.
+- CRUD de mascotas completo y citas con el contrato que espera Retrofit.
+- Filtro de datos por dueño, permisos por rol, UUID y validaciones de entrada.
+- Se conservan cuentas, mascotas, citas y estados originales de demostración.
+- Dependencias directas reducidas a Express y jsonwebtoken: retirados cors
+  (innecesario para el cliente Android nativo) y el paquete mal escrito espress.
+- Android: validación temprana de la URL HTTP(S) al configurar Gradle.
+- Android: integración de pruebas con el backend incluido y login veterinario
+  ejecutable sin variables externas; almacenamiento aislado para las pruebas.
+- Script de verificación utiliza por defecto la carpeta actual del proyecto.
+- README actualizado para remitir a este documento único.
+- No se modificaron pantallas, colores, estilos, componentes ni navegación.
+  Se conserva MVVM, la separación de capas y Compose como interfaz.
+
+12. SI ALGO NO INICIA
+
+"El puerto 3000 está ocupado": detén el otro servidor o cambia PORT y la URL
+de Android. Ejecuta solo una instancia por archivo de datos.
+"Cannot find module": ejecuta npm ci desde la carpeta donde está package.json.
+No hay conexión en Android: verifica /health, URL según el dispositivo, backend
+encendido y red/adb reverse; después recompila si cambiaste la URL.
+401: cierra sesión e inicia otra vez; la sesión vence a las ocho horas.
+403: esa operación no está permitida para el rol de tu cuenta.
+409 al borrar mascota: cancela sus citas antes de borrarla.
+Error Gradle/JDK: revisa el JDK 25 configurado para Gradle en Android Studio y
+que esté instalado el SDK API 37. Sin dependencias en caché se necesita Internet.
+
+Alcance: almacenamiento JSON para una instancia local o de demostración. No se
+configuraron HTTPS, despliegue público, base de datos multiusuario con múltiples
+procesos ni migración del antiguo backend externo. Los archivos de datos y
+las cuentas de demostración deben tratarse como parte del entorno local.

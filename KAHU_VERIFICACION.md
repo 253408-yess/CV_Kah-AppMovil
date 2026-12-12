@@ -1,5 +1,7 @@
 # Entrega técnica de KAHÚ
 
+> Documento histórico de la revisión de noviembre de 2026. La guía vigente de inicio, cuentas y funcionamiento está en [INICIO_KAHU.txt](INICIO_KAHU.txt). El backend actual está integrado y guarda los datos en JSON; las rutas externas y los resultados de pruebas indicados abajo pertenecen a aquella revisión.
+
 Fecha: 2026-11-09. Se modificaron los proyectos existentes, conservando MVVM, Retrofit, Compose Material 3, Express, los datos iniciales y los colores actuales. No se añadieron endpoints de negocio ni una base de datos.
 
 ## Resultado probado

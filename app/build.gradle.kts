@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.net.URI
 
 plugins {
     alias(libs.plugins.android.application)
@@ -28,6 +29,11 @@ android {
             .orElse(localKahuProperties.getProperty("kahu.api.baseUrl", "http://10.0.2.2:3000/"))
             .get()
         require(apiBaseUrl.endsWith('/')) { "kahuApiBaseUrl debe terminar con /" }
+        val apiUri = URI(apiBaseUrl)
+        require(apiUri.scheme in listOf("http", "https") && !apiUri.host.isNullOrBlank() &&
+            apiUri.rawUserInfo == null && apiUri.rawQuery == null && apiUri.rawFragment == null) {
+            "kahuApiBaseUrl debe ser una URL HTTP(S) válida sin credenciales, consulta ni fragmento"
+        }
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         manifestPlaceholders["allowCleartext"] = "false"
     }

@@ -1,6 +1,5 @@
 param(
-    [Parameter(Mandatory = $true)]
-    [string]$BackendPath,
+    [string]$BackendPath = (Split-Path $PSScriptRoot -Parent),
     [switch]$DeviceTests
 )
 
@@ -11,9 +10,6 @@ if (-not (Test-Path -LiteralPath (Join-Path $resolvedBackend 'server.js'))) {
     throw 'No se encontró server.js en BackendPath.'
 }
 $previousBackend = $env:KAHU_BACKEND_PATH
-if (-not $env:KAHU_TEST_VET_PASSWORD) {
-    Write-Warning 'Falta KAHU_TEST_VET_PASSWORD: las pruebas de login veterinario se marcarán omitidas.'
-}
 try {
     $env:KAHU_BACKEND_PATH = $resolvedBackend
     Push-Location -LiteralPath $resolvedBackend
@@ -24,7 +20,7 @@ try {
 
     Push-Location -LiteralPath $androidPath
     try {
-        & .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --rerun-tasks --console=plain
+        & .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest --console=plain
         if ($LASTEXITCODE -ne 0) { throw 'Fallaron las comprobaciones Android.' }
         if ($DeviceTests) {
             # Start the real backend separately before requesting device tests.
